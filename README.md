@@ -40,3 +40,5 @@ mvn test
 The Jenkinsfile expects a Maven tool named `Maven3` and a SonarQube server configuration named `SonarQube-Local`. Change these names if your Jenkins configuration uses different names.
 
 Before running the Docker stage, replace `YOUR_DOCKERHUB_USERNAME` in the Jenkinsfile with your Docker Hub username. Docker Hub push and Slack notifications can be added after configuring Jenkins credentials and the Slack integration.
+
+DevOps CI/CD Pipeline Testing
