@@ -28,26 +28,38 @@ pipeline {
             }
         }
 
-        stage('Docker Version Check') {
+        stage('Docker Build and Push') {
             steps {
-                bat '"C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" version'
-            }
-        }
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'docker-jenkin',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    bat '''
+                    echo %DOCKER_PASS% | "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" login -u "%DOCKER_USER%" --password-stdin
 
-        stage('Docker Build') {
-            steps {
-                bat '"C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t student-result-management:latest .'
+                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t "%DOCKER_USER%/student-result-management:%BUILD_NUMBER%" -t "%DOCKER_USER%/student-result-management:latest" .
+
+                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push "%DOCKER_USER%/student-result-management:%BUILD_NUMBER%"
+
+                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push "%DOCKER_USER%/student-result-management:latest"
+
+                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" logout
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'SUCCESS: All pipeline stages completed!'
+            echo 'SUCCESS: Docker image pushed to Docker Hub!'
         }
 
         failure {
-            echo 'FAILURE: Check the failed stage in Console Output.'
+            echo 'FAILURE: Check the failed pipeline stage.'
         }
     }
 }
