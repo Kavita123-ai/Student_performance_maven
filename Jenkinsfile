@@ -19,12 +19,12 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube-Local') {
-                    bat 'mvn sonar:sonar -Dsonar.projectKey=student-result-management'
-                }
-            }
+    steps {
+        withSonarQubeEnv('SonarQube-Local') {
+            bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar -Dsonar.projectKey=student-result-management'
         }
+    }
+}
 
         stage('Docker Build') {
             steps {
