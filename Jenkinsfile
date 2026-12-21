@@ -37,16 +37,34 @@ pipeline {
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
-                    bat '''
-                    echo %DOCKER_PASS% | "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" login -u "%DOCKER_USER%" --password-stdin
+                    powershell '''
+                        $docker = "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
 
-                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t "%DOCKER_USER%/student-result-management:%BUILD_NUMBER%" -t "%DOCKER_USER%/student-result-management:latest" .
+                        $env:DOCKER_PASS | & $docker login --username $env:DOCKER_USER --password-stdin
 
-                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push "%DOCKER_USER%/student-result-management:%BUILD_NUMBER%"
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Docker Hub login failed"
+                        }
 
-                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push "%DOCKER_USER%/student-result-management:latest"
+                        & $docker build -t "$($env:DOCKER_USER)/student-result-management:$env:BUILD_NUMBER" -t "$($env:DOCKER_USER)/student-result-management:latest" .
 
-                    "C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" logout
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Docker image build failed"
+                        }
+
+                        & $docker push "$($env:DOCKER_USER)/student-result-management:$env:BUILD_NUMBER"
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Docker image push failed"
+                        }
+
+                        & $docker push "$($env:DOCKER_USER)/student-result-management:latest"
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Docker latest image push failed"
+                        }
+
+                        & $docker logout
                     '''
                 }
             }
@@ -55,11 +73,11 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Docker image pushed to Docker Hub!'
+            echo 'SUCCESS: Docker image successfully pushed to Docker Hub!'
         }
 
         failure {
-            echo 'FAILURE: Check the failed pipeline stage.'
+            echo 'FAILURE: Pipeline failed. Check the failed stage.'
         }
     }
 }
