@@ -28,20 +28,26 @@ pipeline {
             }
         }
 
+        stage('Docker Version Check') {
+            steps {
+                bat '"C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" version'
+            }
+        }
+
         stage('Docker Build') {
             steps {
-                bat 'docker build -t student-result-management:latest .'
+                bat '"C:\\Users\\nanda\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t student-result-management:latest .'
             }
         }
     }
 
     post {
         success {
-            echo 'SUCCESS: DevOps pipeline completed!'
+            echo 'SUCCESS: All pipeline stages completed!'
         }
 
         failure {
-            echo 'FAILURE: Please check the Console Output.'
+            echo 'FAILURE: Check the failed stage in Console Output.'
         }
     }
 }
