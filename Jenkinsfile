@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -6,6 +7,7 @@ pipeline {
     }
 
     stages {
+
         stage('GitHub Checkout') {
             steps {
                 checkout scm
@@ -19,29 +21,27 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
-    steps {
-        withSonarQubeEnv('SonarQube-Local') {
-            bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar -Dsonar.projectKey=student-result-management'
-        }
-    }
-}
-
-        stage('Docker Build') {
             steps {
-                bat 'docker build -t YOUR_DOCKERHUB_USERNAME/student-result-management:latest .'
+                withSonarQubeEnv('SonarQube-Local') {
+                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar -Dsonar.projectKey=student-performance-maintance'
+                }
             }
         }
 
-        // Docker login/push and Slack notification will be configured
-        // after adding your own Jenkins credentials and Slack integration.
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t student-result-management:latest .'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully.'
+            echo 'SUCCESS: DevOps pipeline completed!'
         }
+
         failure {
-            echo 'Pipeline failed. Check the stage logs.'
+            echo 'FAILURE: Please check the Console Output.'
         }
     }
 }
